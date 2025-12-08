@@ -32,7 +32,8 @@ public class VentanaPrincipal extends JFrame {
         btnCerrarSesion = new JButton("Cerrar Sesión");
         btnCerrarSesion.setBounds(120, 90, 150, 30);
         btnCerrarSesion.setBackground(new Color(205, 92, 92));
-        btnCerrarSesion.setForeground(Color.WHITE);
+        /*Color editado por Grizzly Alcivar */
+        btnCerrarSesion.setForeground(Color.cyan);
         panel.add(btnCerrarSesion);
 
         add(panel);
