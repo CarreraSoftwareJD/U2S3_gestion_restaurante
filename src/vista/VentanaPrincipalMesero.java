@@ -71,11 +71,11 @@ public class VentanaPrincipalMesero extends JFrame {
         vista.setVisible(true);
         });
 
-
+        /*Color editado por Grizzly Alcivar */
         JButton btnCerrar = new JButton("Cerrar Sesión");
         btnCerrar.setBounds(180, 280, 240, 35);
         btnCerrar.setBackground(new Color(205, 92, 92));
-        btnCerrar.setForeground(Color.WHITE);
+        btnCerrar.setForeground(Color.GRAY);
         btnCerrar.setFocusPainted(false);
         panel.add(btnCerrar);
 
