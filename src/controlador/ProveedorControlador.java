@@ -7,6 +7,7 @@ package controlador;
 import modelo.Proveedor;
 import modelo.DatosMemoria;
 import vista.ProveedorVista;
+import utilidades.UtilidadesSeguridad;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -40,8 +41,13 @@ public class ProveedorControlador {
             return;
         }
 
-        if (!telefono.matches("\\d{10}")) {
-            mostrarMensaje("ERROR: TELÉFONO INVÁLIDO.");
+        if (!UtilidadesSeguridad.validarTelefono(telefono)) {
+            mostrarMensaje("ERROR: TELÉFONO INVÁLIDO. Debe tener 10 dígitos.");
+            return;
+        }
+
+        if (!UtilidadesSeguridad.validarEmail(email)) {
+            mostrarMensaje("ERROR: FORMATO DE CORREO ELECTRÓNICO INVÁLIDO.");
             return;
         }
 
@@ -74,6 +80,16 @@ public class ProveedorControlador {
 
         if (nombre.isEmpty() || contacto.isEmpty() || telefono.isEmpty() || direccion.isEmpty() || email.isEmpty()) {
             mostrarMensaje("ERROR: DATOS INVÁLIDOS.");
+            return;
+        }
+
+        if (!UtilidadesSeguridad.validarTelefono(telefono)) {
+            mostrarMensaje("ERROR: TELÉFONO INVÁLIDO. Debe tener 10 dígitos.");
+            return;
+        }
+
+        if (!UtilidadesSeguridad.validarEmail(email)) {
+            mostrarMensaje("ERROR: FORMATO DE CORREO ELECTRÓNICO INVÁLIDO.");
             return;
         }
 

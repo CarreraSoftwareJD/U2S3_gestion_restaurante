@@ -7,7 +7,16 @@ package modelo;
 
 import java.util.ArrayList;
 import java.util.List;
+import utilidades.UtilidadesSeguridad;
 
+/**
+ * Clase que gestiona el almacenamiento en memoria de todas las entidades del sistema.
+ * Contiene listas estáticas para empleados, clientes, categorías, platillos, pedidos,
+ * facturas y proveedores. También incluye datos de inicialización y métodos de validación.
+ * 
+ * @author Sistema de Gestión de Restaurante
+ * @version 1.0
+ */
 public class DatosMemoria {
 
     public static List<Empleado> listaUsuarios = new ArrayList<>();
@@ -20,10 +29,13 @@ public class DatosMemoria {
     public static List<Proveedor> listaProveedores = new ArrayList<>();
 
     static {
-        // Usuarios Empleados predefinidos
-        listaUsuarios.add(new Empleado("Carlos León", "gerente", "admin123", "Gerente"));
-        listaUsuarios.add(new Empleado("Laura Infante", "mesero", "mesero123", "Mesero"));
-        listaUsuarios.add(new Empleado("Juan Avilés", "cocina", "cocina123", "Cocina"));
+        // Usuarios Empleados predefinidos (contraseñas con hash SHA-256)
+        listaUsuarios.add(new Empleado("Carlos León", "gerente", 
+            UtilidadesSeguridad.hashContrasena("admin123"), "Gerente"));
+        listaUsuarios.add(new Empleado("Laura Infante", "mesero", 
+            UtilidadesSeguridad.hashContrasena("mesero123"), "Mesero"));
+        listaUsuarios.add(new Empleado("Juan Avilés", "cocina", 
+            UtilidadesSeguridad.hashContrasena("cocina123"), "Cocina"));
 
         // Clientes predefinidos
         listaClientes.add(new Cliente(1, "Pedro Pérez", "pedro@mail.com", "0960051111", "Av. Quito"));
@@ -53,9 +65,17 @@ public class DatosMemoria {
         listaProveedores.add(new Proveedor(3, "Verduras Express", "Carlos Mina", "0961234567", "Via Daule km 10", "verduras@express.com"));
     }
 
+    /**
+     * Valida las credenciales de un usuario utilizando hash de contraseñas.
+     * 
+     * @param usuario El nombre de usuario
+     * @param contrasena La contraseña en texto plano
+     * @return El empleado si las credenciales son válidas, null en caso contrario
+     */
     public static Empleado validarUsuario(String usuario, String contrasena) {
         for (Empleado u : listaUsuarios) {
-            if (u.getUsuario().equalsIgnoreCase(usuario) && u.getContrasena().equals(contrasena)) {
+            if (u.getUsuario().equalsIgnoreCase(usuario) && 
+                UtilidadesSeguridad.verificarContrasena(contrasena, u.getContrasena())) {
                 return u;
             }
         }

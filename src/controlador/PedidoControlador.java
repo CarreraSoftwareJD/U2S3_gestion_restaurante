@@ -213,22 +213,29 @@ public class PedidoControlador {
             return;
         }
 
-        int clienteId = Integer.parseInt(clienteSel.split(" - ")[0]);
-        int empleadoId = LoginControlador.empleadoActual != null ? LoginControlador.empleadoActual.getId() : 1;
-        LocalDateTime ahora = LocalDateTime.now();
-        double subtotal = detallePedido.stream()
-                .mapToDouble(p -> p.getCantidad() * p.getPrecio_unitario()).sum();
+        try {
+            int clienteId = Integer.parseInt(clienteSel.split(" - ")[0]);
+            int empleadoId = LoginControlador.empleadoActual != null ? LoginControlador.empleadoActual.getId() : 1;
+            LocalDateTime ahora = LocalDateTime.now();
+            double subtotal = detallePedido.stream()
+                    .mapToDouble(p -> p.getCantidad() * p.getPrecio_unitario()).sum();
 
-        Pedido pedido = new Pedido(idPedido, clienteId, empleadoId, ahora, subtotal);
-        DatosMemoria.listaPedidos.add(pedido);
-        DatosMemoria.listaPedidoPlatillos.addAll(detallePedido);
+            Pedido pedido = new Pedido(idPedido, clienteId, empleadoId, ahora, subtotal);
+            DatosMemoria.listaPedidos.add(pedido);
+            DatosMemoria.listaPedidoPlatillos.addAll(detallePedido);
 
-        vista.lblMensaje.setText("Pedido registrado correctamente.");
-        idPedido++;
-        detallePedido.clear();
-        actualizarDetalleVisual();
-        visualizarPedidos();
-        limpiarCampos();
+            vista.lblMensaje.setText("Pedido registrado correctamente.");
+            idPedido++;
+            detallePedido.clear();
+            actualizarDetalleVisual();
+            visualizarPedidos();
+            limpiarCampos();
+        } catch (NumberFormatException e) {
+            vista.lblMensaje.setText("ERROR: Error al procesar el cliente seleccionado.");
+        } catch (Exception e) {
+            vista.lblMensaje.setText("ERROR: Ocurrió un error al registrar el pedido.");
+            System.err.println("Error al registrar pedido: " + e.getMessage());
+        }
     }
 
     private void visualizarPedidos() {
@@ -253,44 +260,52 @@ public class PedidoControlador {
         }
     }
 
-private void actualizarPedido() {
-    int fila = vista.tablaPedidos.getSelectedRow();
-    if (fila == -1) {
-        vista.lblMensaje.setText("ERROR: DEBE SELECCIONAR UN PEDIDO A MODIFICAR.");
-        return;
+    private void actualizarPedido() {
+        int fila = vista.tablaPedidos.getSelectedRow();
+        if (fila == -1) {
+            vista.lblMensaje.setText("ERROR: DEBE SELECCIONAR UN PEDIDO A MODIFICAR.");
+            return;
+        }
+
+        if (detallePedido.isEmpty()) {
+            vista.lblMensaje.setText("ERROR: UN PEDIDO DEBE TENER AL MENOS UN PLATILLO.");
+            return;
+        }
+
+        try {
+            int pedidoId = (int) vista.tablaPedidos.getValueAt(fila, 0);
+            Pedido pedido = DatosMemoria.listaPedidos.stream()
+                    .filter(p -> p.getId() == pedidoId)
+                    .findFirst().orElse(null);
+
+            if (pedido == null) {
+                vista.lblMensaje.setText("ERROR: No se encontró el pedido seleccionado.");
+                return;
+            }
+
+            double subtotal = detallePedido.stream()
+                    .mapToDouble(p -> p.getCantidad() * p.getPrecio_unitario()).sum();
+
+            pedido.setSubtotal(subtotal);
+
+            DatosMemoria.listaPedidoPlatillos.removeIf(pp -> pp.getPedido_id() == pedido.getId());
+
+            for (PedidoPlatillo pp : detallePedido) {
+                pp.setPedido_id(pedido.getId());
+            }
+
+            DatosMemoria.listaPedidoPlatillos.addAll(detallePedido);
+
+            vista.lblMensaje.setText("Pedido modificado correctamente.");
+            detallePedido.clear();
+            actualizarDetalleVisual();
+            visualizarPedidos();
+            limpiarCampos();
+        } catch (Exception e) {
+            vista.lblMensaje.setText("ERROR: Ocurrió un error al modificar el pedido.");
+            System.err.println("Error al actualizar pedido: " + e.getMessage());
+        }
     }
-
-    if (detallePedido.isEmpty()) {
-        vista.lblMensaje.setText("ERROR: UN PEDIDO DEBE TENER AL MENOS UN PLATILLO.");
-        return;
-    }
-
-    int pedidoId = (int) vista.tablaPedidos.getValueAt(fila, 0);
-    Pedido pedido = DatosMemoria.listaPedidos.stream()
-            .filter(p -> p.getId() == pedidoId)
-            .findFirst().orElse(null);
-
-    if (pedido == null) return;
-
-    double subtotal = detallePedido.stream()
-            .mapToDouble(p -> p.getCantidad() * p.getPrecio_unitario()).sum();
-
-    pedido.setSubtotal(subtotal);
-
-    DatosMemoria.listaPedidoPlatillos.removeIf(pp -> pp.getPedido_id() == pedido.getId());
-
-    for (PedidoPlatillo pp : detallePedido) {
-        pp.setPedido_id(pedido.getId());
-    }
-
-    DatosMemoria.listaPedidoPlatillos.addAll(detallePedido);
-
-    vista.lblMensaje.setText("Pedido modificado correctamente.");
-    detallePedido.clear();
-    actualizarDetalleVisual();
-    visualizarPedidos();
-    limpiarCampos();
-}
 
 
     private void eliminarPedido() {
@@ -300,40 +315,50 @@ private void actualizarPedido() {
             return;
         }
 
-        int pedidoId = (int) vista.tablaPedidos.getValueAt(fila, 0);
-        DatosMemoria.listaPedidos.removeIf(p -> p.getId() == pedidoId);
-        DatosMemoria.listaPedidoPlatillos.removeIf(pp -> pp.getPedido_id() == pedidoId);
+        try {
+            int pedidoId = (int) vista.tablaPedidos.getValueAt(fila, 0);
+            DatosMemoria.listaPedidos.removeIf(p -> p.getId() == pedidoId);
+            DatosMemoria.listaPedidoPlatillos.removeIf(pp -> pp.getPedido_id() == pedidoId);
 
-        vista.lblMensaje.setText("Pedido eliminado correctamente.");
-        visualizarPedidos();
-        actualizarDetalleVisual();
-        limpiarCampos();
+            vista.lblMensaje.setText("Pedido eliminado correctamente.");
+            visualizarPedidos();
+            actualizarDetalleVisual();
+            limpiarCampos();
+        } catch (Exception e) {
+            vista.lblMensaje.setText("ERROR: Ocurrió un error al eliminar el pedido.");
+            System.err.println("Error al eliminar pedido: " + e.getMessage());
+        }
     }
 
     private void cargarPedidoSeleccionado() {
         int fila = vista.tablaPedidos.getSelectedRow();
         if (fila == -1) return;
 
-        int pedidoId = (int) vista.tablaPedidos.getValueAt(fila, 0);
-        Pedido pedido = DatosMemoria.listaPedidos.stream()
-                .filter(p -> p.getId() == pedidoId)
-                .findFirst().orElse(null);
+        try {
+            int pedidoId = (int) vista.tablaPedidos.getValueAt(fila, 0);
+            Pedido pedido = DatosMemoria.listaPedidos.stream()
+                    .filter(p -> p.getId() == pedidoId)
+                    .findFirst().orElse(null);
 
-        if (pedido == null) return;
+            if (pedido == null) return;
 
-        String cliente = DatosMemoria.listaClientes.stream()
-                .filter(c -> c.getId() == pedido.getCliente_id())
-                .map(c -> c.getId() + " - " + c.getNombre())
-                .findFirst().orElse(null);
-        vista.comboClientes.setSelectedItem(cliente);
+            String cliente = DatosMemoria.listaClientes.stream()
+                    .filter(c -> c.getId() == pedido.getCliente_id())
+                    .map(c -> c.getId() + " - " + c.getNombre())
+                    .findFirst().orElse(null);
+            vista.comboClientes.setSelectedItem(cliente);
 
-        detallePedido.clear();
-        for (PedidoPlatillo pp : DatosMemoria.listaPedidoPlatillos) {
-            if (pp.getPedido_id() == pedidoId) {
-                detallePedido.add(new PedidoPlatillo(pedidoId, pp.getPlatillo_id(), pp.getCantidad(), pp.getPrecio_unitario()));
+            detallePedido.clear();
+            for (PedidoPlatillo pp : DatosMemoria.listaPedidoPlatillos) {
+                if (pp.getPedido_id() == pedidoId) {
+                    detallePedido.add(new PedidoPlatillo(pedidoId, pp.getPlatillo_id(), pp.getCantidad(), pp.getPrecio_unitario()));
+                }
             }
+            actualizarDetalleVisual();
+        } catch (Exception e) {
+            vista.lblMensaje.setText("ERROR: Ocurrió un error al cargar el pedido.");
+            System.err.println("Error al cargar pedido: " + e.getMessage());
         }
-        actualizarDetalleVisual();
     }
 
     private void cargarDetalleSeleccionado() {

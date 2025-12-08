@@ -11,6 +11,7 @@ import modelo.DatosMemoria;
 import modelo.Factura;
 import modelo.Pedido;
 import vista.ClienteVista;
+import utilidades.UtilidadesSeguridad;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -50,8 +51,13 @@ public class ClienteControlador {
             return;
         }
 
-        if (!telefono.matches("\\d{10}")) {
-            mostrarMensaje("ERROR: TELÉFONO INVÁLIDO.");
+        if (!UtilidadesSeguridad.validarTelefono(telefono)) {
+            mostrarMensaje("ERROR: TELÉFONO INVÁLIDO. Debe tener 10 dígitos.");
+            return;
+        }
+
+        if (!correo.isEmpty() && !UtilidadesSeguridad.validarEmail(correo)) {
+            mostrarMensaje("ERROR: FORMATO DE CORREO ELECTRÓNICO INVÁLIDO.");
             return;
         }
 
@@ -79,8 +85,13 @@ public class ClienteControlador {
             return;
         }
 
-        if (!telefono.matches("\\d{10}")) {
-            mostrarMensaje("ERROR: TELÉFONO INVÁLIDO.");
+        if (!UtilidadesSeguridad.validarTelefono(telefono)) {
+            mostrarMensaje("ERROR: TELÉFONO INVÁLIDO. Debe tener 10 dígitos.");
+            return;
+        }
+
+        if (!correo.isEmpty() && !UtilidadesSeguridad.validarEmail(correo)) {
+            mostrarMensaje("ERROR: FORMATO DE CORREO ELECTRÓNICO INVÁLIDO.");
             return;
         }
 
