@@ -60,7 +60,7 @@ public class EmpleadoVista extends JFrame {
         lblRol.setBounds(50, 200, 100, 25);
         panel.add(lblRol);
 
-        comboRol = new JComboBox<>(new String[]{"atención al cliente", "Cocina", "Gerente"});
+        comboRol = new JComboBox<>(new String[]{"atencion al cliente", "Cocina", "Gerente"});
         comboRol.setBounds(150, 200, 200, 25);
         panel.add(comboRol);
 
