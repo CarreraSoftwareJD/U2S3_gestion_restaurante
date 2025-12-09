@@ -5,6 +5,7 @@
 package modelo;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 public class Pedido {
     private int id;
@@ -59,5 +60,18 @@ public class Pedido {
 
     public Object getFecha() {
         throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Pedido pedido = (Pedido) o;
+        return id == pedido.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
     }
 }
