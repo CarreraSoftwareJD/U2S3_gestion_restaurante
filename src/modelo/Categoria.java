@@ -4,6 +4,8 @@
  */
 package modelo;
 
+import java.util.Objects;
+
 public class Categoria {
     private int id;
     private String nombre;
@@ -32,5 +34,16 @@ public class Categoria {
     @Override
     public String toString() {
         return id + " - " + nombre;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Categoria categoria)) return false;
+        return id == categoria.id && Objects.equals(nombre, categoria.nombre);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, nombre);
     }
 }
