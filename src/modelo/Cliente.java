@@ -4,6 +4,8 @@
  */
 package modelo;
 
+import java.util.Objects;
+
 public class Cliente {
     private int id;
     private String nombre;
@@ -62,5 +64,16 @@ public class Cliente {
     @Override
     public String toString() {
         return id + " - " + nombre + " | " + telefono;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Cliente cliente)) return false;
+        return id == cliente.id && Objects.equals(nombre, cliente.nombre) && Objects.equals(correo, cliente.correo) && Objects.equals(telefono, cliente.telefono) && Objects.equals(direccion, cliente.direccion);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, nombre, correo, telefono, direccion);
     }
 }
