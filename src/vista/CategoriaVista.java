@@ -71,7 +71,7 @@ public class CategoriaVista extends JFrame {
 
         btnVolver = new JButton("Volver");
         btnVolver.setBounds(330, 450, 120, 30);
-        btnVolver.setBackground(new Color(205, 92, 92));
+        btnVolver.setBackground(new Color(118, 234, 90));
         btnVolver.setForeground(Color.WHITE);
         panel.add(btnVolver);
 

@@ -4,6 +4,8 @@
  */
 package modelo;
 
+import java.util.Objects;
+
 public class PedidoPlatillo {
     private int pedido_id;
     private int platillo_id;
@@ -47,5 +49,18 @@ public class PedidoPlatillo {
 
     public void setPrecio_unitario(double precio_unitario) {
         this.precio_unitario = precio_unitario;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        PedidoPlatillo that = (PedidoPlatillo) o;
+        return pedido_id == that.pedido_id && platillo_id == that.platillo_id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(pedido_id, platillo_id);
     }
 }
